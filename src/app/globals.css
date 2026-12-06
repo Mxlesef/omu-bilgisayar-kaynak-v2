@@ -1,0 +1,238 @@
+@import "tailwindcss";
+@import "katex/dist/katex.min.css";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ==========================================================================
+   Cinematic Dark Theme — OMÜ Bilgisayar Kaynak v2
+   Deep obsidian (#030303 → #080809), hairline borders, off-white glows.
+   ========================================================================== */
+
+:root {
+  --background: #030303;
+  --foreground: #ffffff;
+  --card: #080809;
+  --card-foreground: #ffffff;
+  --muted: #0a0a0b;
+  --muted-foreground: #8e8e93;
+  --border: rgba(255, 255, 255, 0.06);
+  --border-glow: rgba(255, 255, 255, 0.14);
+  --primary: #ffffff;
+  --primary-foreground: #030303;
+  --accent: #00d4ff;
+  --accent-foreground: #030303;
+  --ring: rgba(255, 255, 255, 0.06);
+  --metric: #4b4b52;
+}
+
+.dark {
+  --background: #030303;
+  --foreground: #ffffff;
+  --card: #080809;
+  --card-foreground: #ffffff;
+  --muted: #0a0a0b;
+  --muted-foreground: #8e8e93;
+  --border: rgba(255, 255, 255, 0.06);
+  --border-glow: rgba(255, 255, 255, 0.14);
+  --primary: #ffffff;
+  --primary-foreground: #030303;
+  --accent: #00d4ff;
+  --accent-foreground: #030303;
+  --ring: rgba(255, 255, 255, 0.06);
+  --metric: #4b4b52;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-border-glow: var(--border-glow);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-metric: var(--metric);
+  --color-ring: var(--ring);
+  --font-sans: var(--font-syne), system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
+}
+
+/* Custom bezier — snappy yet weighty */
+:root {
+  --ease-studio: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+html {
+  scroll-behavior: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+/* Hairline card depth */
+.shadow-surface {
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+
+/* Glass surface */
+.glass-surface {
+  backdrop-filter: blur(16px) saturate(180%);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+}
+
+/* Specular glare overlay (used by 3D tilt cards) */
+.specular-glare {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    600px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(255, 255, 255, 0.16),
+    transparent 60%
+  );
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+  border-radius: inherit;
+}
+
+/* Numeric ticker */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Skeleton shimmer */
+@keyframes shimmer-sweep {
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.skeleton-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+
+.skeleton-shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.10),
+    transparent
+  );
+  animation: shimmer-sweep 1.6s infinite;
+}
+
+/* Preloader split-screen hairline */
+.preloader {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  background: #030303;
+  display: grid;
+  place-items: center;
+}
+
+.preloader__split {
+  position: absolute;
+  inset: 0;
+  background: #030303;
+  border-left: 1px solid rgba(255, 255, 255, 0.06);
+  border-right: 1px solid rgba(255, 255, 255, 0.06);
+  clip-path: polygon(0 0, 50% 0, 50% 100%, 0 100%);
+}
+
+.preloader__split--right {
+  clip-path: polygon(50% 0, 100% 0, 100% 100%, 50% 100%);
+  left: auto;
+  right: 0;
+}
+
+/* Highlight.js dual theme */
+.hljs {
+  color: #e4e4e7;
+  background: transparent;
+}
+.hljs-keyword,
+.hljs-selector-tag,
+.hljs-built_in {
+  color: #fb7185;
+  font-weight: 500;
+}
+.hljs-string,
+.hljs-attr {
+  color: #34d399;
+}
+.hljs-number,
+.hljs-literal {
+  color: #fbbf24;
+}
+.hljs-comment,
+.hljs-quote {
+  color: #71717a;
+  font-style: italic;
+}
+.hljs-title,
+.hljs-function .hljs-title {
+  color: #38bdf8;
+}
+.hljs-type,
+.hljs-class .hljs-title {
+  color: #c084fc;
+}
+
+/* KaTeX overflow safety */
+.katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.5rem 0;
+  margin: 0.75rem 0;
+}
+
+
+/* Micro-border glow for magnetic elements */
+.ring-border-glow {
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.35);
+  transition: box-shadow 0.2s ease;
+}
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 15mm 14mm;
+  }
+  body {
+    background: #ffffff !important;
+    color: #09090b !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+}
