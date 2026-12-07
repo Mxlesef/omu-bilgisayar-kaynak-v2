@@ -117,8 +117,8 @@ export function ParticleDepth() {
     const points = new THREE.Points(geometry, material);
     scene.add(points);
 
-    let mouse = new THREE.Vector2(0, 0);
-    let targetMouse = new THREE.Vector2(0, 0);
+    const mouse = new THREE.Vector2(0, 0);
+    const targetMouse = new THREE.Vector2(0, 0);
     let scroll = 0;
 
     const onMove = (e: MouseEvent) => {

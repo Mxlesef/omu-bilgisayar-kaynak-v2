@@ -14,6 +14,7 @@ export const OMU_COURSES: Course[] = [
     ects: 4,
     credits: 3,
     type: "Zorunlu",
+    domain: "Programlama & Yazılım",
     description:
       "Bilgisayar donanım bileşenleri ve görevleri, sayı sistemleri, ikiye tümleyen ve tek noktalı kaydırma (IEEE 754 kayan nokta) gösterimi, mantık kapıları, Von Neumann mimarisi, dallanma (branching) mekanizması ve programın bellek kullanımı (Text/Data/Heap/Stack).",
     prerequisites: [],
@@ -52,6 +53,7 @@ export const OMU_COURSES: Course[] = [
     ects: 6,
     credits: 4,
     type: "Zorunlu",
+    domain: "Programlama & Yazılım",
     description:
       "Ruby programlama dili üzerinden algoritma ve programlama temelleri: her şey nesnedir yaklaşımı, veri tipleri, doğruluk (truthiness) kuralları, kontrol yapıları, metotlar, Array ve Hash koleksiyonları, bloklar (blocks), Enumerable yineleyicileri, özyineleme ve nesne yönelimli programlamaya giriş.",
     prerequisites: [],
@@ -104,6 +106,7 @@ export const OMU_COURSES: Course[] = [
     ects: 5,
     credits: 3,
     type: "Zorunlu",
+    domain: "Teori & Algoritma",
     description:
       "Önermeler ve yüklem mantığı, ispat yöntemleri, diziler ve toplam formülleri, matrisler (0-1 Boolean matrisler), algoritmalar ve akış diyagramları, Big-O notasyonu ve zaman karmaşıklığı analizi, bağıntılar, sayma ilkeleri ve çizge (graf) teorisine giriş.",
     prerequisites: [],
@@ -143,6 +146,7 @@ export const OMU_COURSES: Course[] = [
     ects: 6,
     credits: 4,
     type: "Zorunlu",
+    domain: "Temel Bilimler",
     description:
       "Ters trigonometrik (arc) fonksiyonlar ve çözüm kümeleri, trigonometrik denklemler, limit ve süreklilik, trigonometrik/ters trigonometrik/üstel/logaritmik/hiperbolik fonksiyonlarda türev ve logaritmik türev alma, optimizasyon ve temel integrasyon teknikleri.",
     prerequisites: [],
@@ -169,6 +173,45 @@ export const OMU_COURSES: Course[] = [
     ],
     accentColor: "#B45309",
   },
+  {
+    id: "tbfiz111",
+    slug: "tbfiz111",
+    code: "TBFİZ111",
+    name: "Fizik I",
+    englishName: "Physics I (Mechanics)",
+    year: 1,
+    semester: 1,
+    term: "Güz",
+    ects: 5,
+    credits: 4,
+    type: "Zorunlu",
+    domain: "Temel Bilimler",
+    description:
+      "Birimler ve vektör cebiri, bir ve iki boyutta kinematik, Newton'ın hareket yasaları ve sürtünme kuvveti, iş ve kinetik enerji teoremi, potansiyel enerji ve mekanik enerjinin korunumu, çizgisel momentum, çarpışmalar ve katı cisimlerin dönme dinamiği.",
+    prerequisites: [],
+    learningOutcomes: [
+      "Vektör bileşenleri ve diferansiyel kinematik denklemleriyle eğik atış ve dairesel hareketi çözebilme",
+      "Serbest cisim diyagramı çizerek Newton yasalarını, iş-enerji teoremini ve korunum yasalarını uygulayabilme",
+      "Açısal momentum, eylemsizlik momenti ve tork ilişkileriyle dönme dinamiği problemlerini analiz edebilme",
+    ],
+    sources: [
+      {
+        id: "src-fiz111-serway",
+        title: "Physics for Scientists and Engineers (10th Ed.)",
+        author: "Raymond A. Serway & John W. Jewett",
+        category: "ders-kitabi",
+        year: 2019,
+      },
+      {
+        id: "src-fiz111-mit",
+        title: "MIT 8.01SC Classical Mechanics",
+        author: "Walter Lewin & Peter Dourmashkin (MIT OCW)",
+        category: "mit-ocw",
+        url: "https://ocw.mit.edu/courses/8-01sc-classical-mechanics-fall-2016/",
+      },
+    ],
+    accentColor: "#0369A1",
+  },
 
   // ===================== 1. SINIF - 2. YARIYIL (BAHAR) =====================
   {
@@ -183,6 +226,7 @@ export const OMU_COURSES: Course[] = [
     ects: 6,
     credits: 4,
     type: "Zorunlu",
+    domain: "Programlama & Yazılım",
     description:
       "Ruby sonrasında C programlama diline geçiş ve sistem düzeyinde programlama: statik tipleme, göstericiler (pointers), pointer aritmetiği, çift göstericiler, yapılar (struct) ve bellek hizalaması, dinamik bellek yönetimi (malloc/calloc/realloc/free) ve ikili/metin dosya işlemleri.",
     prerequisites: ["BİL103"],
@@ -235,6 +279,7 @@ export const OMU_COURSES: Course[] = [
     ects: 5,
     credits: 3,
     type: "Zorunlu",
+    domain: "Temel Bilimler",
     description:
       "Matris cebiri, Gauss-Jordan yok etme yöntemi, vektör uzayları, lineer bağımsızlık, özdeğer ve özvektörler (eigenvalues/eigenvectors), ortogonalizasyon ve SVD'nin makine öğrenmesi ile grafikteki uygulamaları.",
     prerequisites: ["TBMAT111"],
@@ -272,6 +317,7 @@ export const OMU_COURSES: Course[] = [
     ects: 6,
     credits: 4,
     type: "Zorunlu",
+    domain: "Temel Bilimler",
     description:
       "Diziler ve sonsuz seriler, Taylor ve Maclaurin açılımları, çok değişkenli fonksiyonlar, kısmi türevler, gradyan vektörü ve çok katlı integraller.",
     prerequisites: ["TBMAT111"],
@@ -297,6 +343,45 @@ export const OMU_COURSES: Course[] = [
     ],
     accentColor: "#B45309",
   },
+  {
+    id: "tbfiz112",
+    slug: "tbfiz112",
+    code: "TBFİZ112",
+    name: "Fizik II",
+    englishName: "Physics II (Electricity and Magnetism)",
+    year: 1,
+    semester: 2,
+    term: "Bahar",
+    ects: 5,
+    credits: 4,
+    type: "Zorunlu",
+    domain: "Temel Bilimler",
+    description:
+      "Coulomb yasası ve elektrik alan, Gauss yasası ve akı hesapları, elektriksel potansiyel, sığa ve dielektrikler, doğru akım devreleri ve Kirchhoff kuralları, Biot-Savart ve Ampere yasaları, Faraday indüksiyon yasası ve Maxwell denklemlerine giriş.",
+    prerequisites: ["TBFİZ111"],
+    learningOutcomes: [
+      "Simetrik yük dağılımlarının elektrik alanını ve potansiyelini Gauss yasasıyla hesaplayabilme",
+      "RC devreleri, Kirchhoff akım/gerilim denklemleri ve sığa bağlantılarını çözebilme",
+      "Manyetik alan kuvveti, Ampere yasası ve Faraday indüksiyon EMK'sını mühendislik devrelerine uygulayabilme",
+    ],
+    sources: [
+      {
+        id: "src-fiz112-serway",
+        title: "Physics for Scientists and Engineers — Electricity & Magnetism",
+        author: "Raymond A. Serway & John W. Jewett",
+        category: "ders-kitabi",
+        year: 2019,
+      },
+      {
+        id: "src-fiz112-mit",
+        title: "MIT 8.02 Electricity and Magnetism",
+        author: "John Belcher & Peter Dourmashkin (MIT OCW)",
+        category: "mit-ocw",
+        url: "https://ocw.mit.edu/courses/8-02-physics-ii-electricity-and-magnetism-spring-2007/",
+      },
+    ],
+    accentColor: "#0369A1",
+  },
 
   // ===================== 2. SINIF - 3. YARIYIL (GÜZ) =====================
   {
@@ -311,6 +396,7 @@ export const OMU_COURSES: Course[] = [
     ects: 6,
     credits: 4,
     type: "Zorunlu",
+    domain: "Teori & Algoritma",
     description:
       "Asimptotik analiz temelleri, bağlı listeler (tekli, çiftli, dairesel), yığınlar (stack), kuyruklar (queue), ikili arama ağaçları (BST), AVL ve Red-Black dengeli ağaçlar, yığın ağaçları (Heap) ve özetleme (Hash Table) yapıları.",
     prerequisites: ["BİL104"],
@@ -356,6 +442,7 @@ export const OMU_COURSES: Course[] = [
     ects: 5,
     credits: 3,
     type: "Zorunlu",
+    domain: "Donanım & Sistem",
     description:
       "Boole cebiri, De Morgan teoremleri, Karnaugh haritaları (K-Map) ile mantıksal sadeleştirme, birleşik (combinational) devreler (toplayıcı, MUX, kod çözücü) ve ardışıl (sequential) devreler (Flip-Flop, sayıcı, sonlu durum makineleri).",
     prerequisites: ["BİL101"],
@@ -393,6 +480,7 @@ export const OMU_COURSES: Course[] = [
     ects: 5,
     credits: 3,
     type: "Zorunlu",
+    domain: "Programlama & Yazılım",
     description:
       "Sınıf ve nesne kavramı, kapsülleme (encapsulation), kalıtım (inheritance), çok biçimlilik (polymorphism), soyut sınıflar, arayüzler (interfaces), SOLID tasarım prensipleri ve istisna (exception) yönetimi.",
     prerequisites: ["BİL103", "BİL104"],
@@ -432,6 +520,7 @@ export const OMU_COURSES: Course[] = [
     ects: 6,
     credits: 4,
     type: "Zorunlu",
+    domain: "Teori & Algoritma",
     description:
       "Böl ve yönet (Divide & Conquer), Master Teoremi, sıralama algoritmaları ve alt sınırlar, açgözlü (Greedy) yaklaşım, dinamik programlama (DP), graf algoritmaları (BFS, DFS, Dijkstra, Bellman-Ford, Kruskal, Prim) ve NP-Tamlık.",
     prerequisites: ["BİL203", "BİL121"],
@@ -477,6 +566,7 @@ export const OMU_COURSES: Course[] = [
     ects: 5,
     credits: 3,
     type: "Zorunlu",
+    domain: "Donanım & Sistem",
     description:
       "Komut kümesi mimarisi (ISA - MIPS/RISC-V), assembly programlama, aritmetik mantık birimi (ALU) tasarımı, tek döngülü ve çok döngülü veri yolu (datapath) ve performans metrikleri (CPI, Amdahl Yasası).",
     prerequisites: ["BİL215"],
@@ -514,6 +604,7 @@ export const OMU_COURSES: Course[] = [
     ects: 5,
     credits: 3,
     type: "Zorunlu",
+    domain: "Temel Bilimler",
     description:
       "Koşullu olasılık ve Bayes Teoremi, ayrık ve sürekli rastgele değişkenler (Binom, Poisson, Üstel, Normal dağılımlar), beklenen değer, varyans, Merkezi Limit Teoremi ve hipotez testleri.",
     prerequisites: ["TBMAT112"],
@@ -553,6 +644,7 @@ export const OMU_COURSES: Course[] = [
     ects: 5,
     credits: 3,
     type: "Zorunlu",
+    domain: "Donanım & Sistem",
     description:
       "Boru hattı (Pipeline) mimarisi, veri/kontrol/yapısal tehlikeler (hazards), yönlendirme (forwarding) ve dallanma tahmini, önbellek (Cache) hiyerarşisi (Direct, Set-Associative, AMAT), sanal bellek ve çok çekirdekli tutarlılık (MESI).",
     prerequisites: ["BİL212"],
@@ -590,6 +682,7 @@ export const OMU_COURSES: Course[] = [
     ects: 6,
     credits: 4,
     type: "Zorunlu",
+    domain: "Veri & Ağ",
     description:
       "ER/EER veri modelleme, ilişkisel model ve ilişkisel cebir, ileri düzey SQL sorguları, fonksiyonel bağımlılıklar ve normalizasyon (1NF–BCNF), B+ Ağacı indeksleme, ACID işlemleri ve eşzamanlılık kontrolü (2PL).",
     prerequisites: ["BİL203"],
@@ -628,6 +721,7 @@ export const OMU_COURSES: Course[] = [
     ects: 6,
     credits: 4,
     type: "Zorunlu",
+    domain: "Donanım & Sistem",
     description:
       "Süreç (Process) ve iş parçacığı (Thread) yönetimi, CPU zamanlama algoritmaları (FCFS, SJF, Round Robin, MLFQ), senkronizasyon (Mutex, Semafor), kilitlenme (Deadlock & Banker's), sanal bellek (Paging, TLB, Page Replacement) ve dosya sistemleri.",
     prerequisites: ["BİL203", "BİL212"],
@@ -673,6 +767,7 @@ export const OMU_COURSES: Course[] = [
     ects: 5,
     credits: 3,
     type: "Zorunlu",
+    domain: "Veri & Ağ",
     description:
       "OSI ve TCP/IP katmanlı mimarileri, uygulama katmanı (HTTP, DNS, SMTP), taşıma katmanı (TCP üçlü el sıkışma, tıkanıklık kontrolü, UDP), ağ katmanı (IPv4/CIDR alt ağlara bölme, Dijkstra & Bellman-Ford yönlendirme) ve veri bağı katmanı.",
     prerequisites: ["BİL204"],
@@ -712,6 +807,7 @@ export const OMU_COURSES: Course[] = [
     ects: 5,
     credits: 3,
     type: "Zorunlu",
+    domain: "Teori & Algoritma",
     description:
       "Düzenli diller, deterministik ve deterministik olmayan sonlu otomatlar (DFA/NFA), düzenli ifadeler (Regex), Pompalama Lemması, bağlamdan bağımsız gramerler (CFG), yığıtlı otomatlar (PDA), Turing makineleri ve karar verilebilirlik.",
     prerequisites: ["BİL121"],
@@ -750,6 +846,7 @@ export const OMU_COURSES: Course[] = [
     ects: 5,
     credits: 3,
     type: "Zorunlu",
+    domain: "Programlama & Yazılım",
     description:
       "Yazılım yaşam döngüsü modelleri (Şelale, Çevik/Scrum, DevOps), gereksinim mühendisliği, UML diyagramları, yazılım mimari desenleri (MVC, Mikroservisler, Gözlemci/Fabrika), birim ve entegrasyon testleri.",
     prerequisites: ["BİL225"],
@@ -787,6 +884,7 @@ export const OMU_COURSES: Course[] = [
     ects: 5,
     credits: 3,
     type: "Zorunlu",
+    domain: "Donanım & Sistem",
     description:
       "Mikroişlemci ve mikrodenetleyici (ARM Cortex-M / AVR) mimarileri, bellek haritalı G/Ç (MMIO), kesme (Interrupt) vektörleri, zamanlayıcılar (Timers/PWM), seri haberleşme protokolleri (UART, SPI, I2C) ve gerçek zamanlı sistem temelleri.",
     prerequisites: ["BİL212"],
@@ -826,6 +924,7 @@ export const OMU_COURSES: Course[] = [
     ects: 8,
     credits: 4,
     type: "Zorunlu",
+    domain: "Seçmeli & Tasarım",
     description:
       "Gerçek dünya mühendislik probleminin tanımlanması, literatür taraması, sistem mimarisi tasarımı, etik ve sürdürülebilirlik standartları (IEEE/ACM), prototip geliştirme, doğrulama testleri ve teknik raporlama.",
     prerequisites: ["BİL306", "BİL309", "BİL311"],
@@ -856,6 +955,7 @@ export const OMU_COURSES: Course[] = [
     ects: 5,
     credits: 3,
     type: "Teknik Seçmeli",
+    domain: "Seçmeli & Tasarım",
     description:
       "Durum uzayı arama algoritmaları (A*, Minimax, Alpha-Beta budama), denetimli öğrenme (Lineer/Lojistik Regresyon, SVM, Karar Ağaçları), gradyan inişi, aşırı öğrenme (Overfitting/Regularization), yapay sinir ağları ve geri yayılım (Backpropagation).",
     prerequisites: ["BİL108", "BİL204", "BİL214"],
@@ -893,6 +993,7 @@ export const OMU_COURSES: Course[] = [
     ects: 5,
     credits: 3,
     type: "Teknik Seçmeli",
+    domain: "Seçmeli & Tasarım",
     description:
       "CIA üçlüsü, klasik şifreler, modern simetrik şifreleme (AES, çalışma kipleri CBC/GCM), açık anahtarlı kriptografi (RSA, Diffie-Hellman anahtar değişimi), kriptografik özet fonksiyonları (SHA-256), dijital imzalar ve web güvenliği (OWASP Top 10).",
     prerequisites: ["BİL121", "BİL313"],

@@ -21,8 +21,8 @@ export function Preloader() {
 
   useEffect(() => {
     if (shouldReduce) {
-      setDone(true);
-      return;
+      const raf = requestAnimationFrame(() => setDone(true));
+      return () => cancelAnimationFrame(raf);
     }
 
     const tl = gsap.timeline();

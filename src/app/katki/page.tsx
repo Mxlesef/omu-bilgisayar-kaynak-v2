@@ -357,7 +357,7 @@ function ContributePageInner() {
                 disabled={submitting}
                 className="mt-2.5 h-9 w-full cursor-pointer rounded-lg bg-white px-3 font-semibold text-black hover:bg-white/90 disabled:opacity-60"
               >
-                Müfredatı Firestore'a Aktar (Seed)
+                Müfredatı Firestore&apos;a Aktar (Seed)
               </button>
             )}
           </div>

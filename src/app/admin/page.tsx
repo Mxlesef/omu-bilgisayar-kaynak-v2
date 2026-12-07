@@ -88,7 +88,7 @@ export default function AdminModerationPage() {
             <p className="mt-2 text-sm text-muted-foreground">
               Bu moderasyon paneli yalnızca{" "}
               <code className="font-mono font-semibold text-accent">
-                role === 'admin'
+                role === &apos;admin&apos;
               </code>{" "}
               yetkisine sahip OMÜ yöneticileri tarafından görüntülenebilir.{" "}
               {user

@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "sections": {
+    "agent.md.identity": "sha256:b014d8a1c72cb1748dad327b07da02cee1648fb7426dfdf6af8a829a13a114b9",
+    "agent.md.runtime_env": "sha256:b5685f5f2f95a99c4f98ccb5d742adf51788ce7f5de7c28b8c2a7ccf69a711e4",
+    "agent.md.project_map": "sha256:ea9e7dbf9f75ee3be878413f4c8cba93319e375a3f3c9423cead9882c7df779f",
+    "agent.md.conventions": "sha256:31e77c2aff346625f357cd94f480c0e62525741f2a2ece9234a2b97d40acc694",
+    "agent.md.current_focus": "sha256:57d49921001bf25eeacfbdfdd32d8b573f6787c235c044bb224c1c381961611d"
+  },
+  "updated_at": "2026-12-07T18:50:25+00:00",
+  "session": {
+    "last_goal": "GÖREV Brief tek cümlelik niyettir; fazlasını ekleme. Brief: bu projenin githubdaki versiyonunu güncelleyip şuanki haline getir",
+    "last_status": "çalışıyor",
+    "last_run": "2026-12-07 18:50 UTC (EVREN CLI 3.11.0)",
+    "workspace": "/Users/talha/Desktop/Projeler/omu-bilgisayar-kaynak-v2"
+  }
+}

@@ -2,6 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
+import { motion, useReducedMotion } from "framer-motion";
 import {
   ArrowRight,
   BookOpen,
@@ -10,6 +11,7 @@ import {
   ShieldCheck,
   TrendingUp,
 } from "lucide-react";
+import { SPRING_DEFAULT, VIEWPORT_ONCE } from "@/lib/motion";
 
 interface BentoShowcaseProps {
   completedCount: number;
@@ -23,16 +25,23 @@ export function BentoShowcase({
   overallPct,
 }: BentoShowcaseProps) {
   const ratio = Math.min(1, Math.max(0, overallPct / 100));
+  const shouldReduceMotion = useReducedMotion();
 
   return (
-    <section className="border-y border-white/10 bg-white/3 py-16">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <section className="border-y border-border bg-card/40 py-16">
+      <motion.div
+        initial={shouldReduceMotion ? false : { opacity: 0, y: 16 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={VIEWPORT_ONCE}
+        transition={SPRING_DEFAULT}
+        className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8"
+      >
         <div className="mb-8 flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
           <div>
-            <div className="font-mono text-[11px] font-semibold uppercase tracking-widest text-accent">
+            <div className="meta-mono text-[11px] font-semibold uppercase tracking-widest text-accent">
               PLATFORM MİMARİSİ
             </div>
-            <h2 className="mt-1.5 text-2xl font-syne font-bold tracking-[-0.04em] text-white sm:text-3xl">
+            <h2 className="mt-1.5 font-display text-2xl font-bold tracking-[-0.03em] text-foreground sm:text-3xl">
               Çalışma Akışı İçin Tasarlandı.
             </h2>
           </div>
@@ -42,17 +51,17 @@ export function BentoShowcase({
           </p>
         </div>
 
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-3 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-3 lg:grid-cols-4">
           {/* Card 1 (2 cols): Multi-source & KaTeX */}
-          <div className="flex flex-col justify-between rounded-2xl border border-white/10 bg-white/5 p-6 shadow-surface md:col-span-2">
+          <div className="surface-tactile flex flex-col justify-between rounded-2xl p-6 md:col-span-2">
             <div>
               <div className="flex items-center gap-2 text-accent">
-                <BookOpen strokeWidth={1.75} className="h-4.5 w-4.5" />
-                <span className="font-mono text-[11px] font-semibold uppercase tracking-wider">
+                <BookOpen strokeWidth={1.75} className="h-4 w-4" />
+                <span className="meta-mono text-[11px] font-semibold uppercase tracking-wider">
                   Çoklu Akademik Kaynak
                 </span>
               </div>
-              <h3 className="mt-3 text-lg font-semibold tracking-tight text-white">
+              <h3 className="mt-3 font-display text-lg font-semibold text-foreground">
                 KaTeX Formül ve Çoklu Dil Kod Motoru
               </h3>
               <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
@@ -60,29 +69,29 @@ export function BentoShowcase({
                 kod blokları tek tipografik standartta sunulur.
               </p>
             </div>
-            <div className="mt-4 flex flex-wrap gap-2 font-mono text-[11px]">
-              <span className="rounded-md border border-white/10 bg-white/3 px-2.5 py-1 text-white">
+            <div className="mt-4 flex flex-wrap gap-2 meta-mono text-[11px]">
+              <span className="rounded-md border border-border bg-surface-0 px-2.5 py-1 text-foreground">
                 $O(n \log n)$
               </span>
-              <span className="rounded-md border border-white/10 bg-white/3 px-2.5 py-1 text-white">
+              <span className="rounded-md border border-border bg-surface-0 px-2.5 py-1 text-foreground">
                 MIT OCW 6.006
               </span>
-              <span className="rounded-md border border-white/10 bg-white/3 px-2.5 py-1 text-white">
+              <span className="rounded-md border border-border bg-surface-0 px-2.5 py-1 text-foreground">
                 CLRS · Silberschatz
               </span>
             </div>
           </div>
 
           {/* Card 2 (1 col): A4 PDF Studio */}
-          <div className="flex flex-col justify-between rounded-2xl border border-white/10 bg-white/5 p-6 shadow-surface md:col-span-1">
+          <div className="surface-tactile flex flex-col justify-between rounded-2xl p-6 md:col-span-1">
             <div>
               <div className="flex items-center gap-2 text-accent">
-                <FileDown strokeWidth={1.75} className="h-4.5 w-4.5" />
-                <span className="font-mono text-[11px] font-semibold uppercase tracking-wider">
+                <FileDown strokeWidth={1.75} className="h-4 w-4" />
+                <span className="meta-mono text-[11px] font-semibold uppercase tracking-wider">
                   PDF Stüdyo
                 </span>
               </div>
-              <h3 className="mt-3 text-lg font-semibold tracking-tight text-white">
+              <h3 className="mt-3 font-display text-lg font-semibold text-foreground">
                 Tek Tıkla A4 Çıktı
               </h3>
               <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
@@ -90,21 +99,21 @@ export function BentoShowcase({
                 depolaması gerektirmez.
               </p>
             </div>
-            <div className="mt-4 rounded-xl border border-white/10 bg-white/3 p-3 font-mono text-[11px] text-muted-foreground">
+            <div className="mt-4 rounded-xl border border-border bg-surface-0 p-3 meta-mono text-[11px] text-muted-foreground">
               210mm × 297mm · Print-Ready Light
             </div>
           </div>
 
           {/* Card 3 (1 col): OMU Auth + Reporting */}
-          <div className="flex flex-col justify-between rounded-2xl border border-white/10 bg-white/5 p-6 shadow-surface md:col-span-1">
+          <div className="surface-tactile flex flex-col justify-between rounded-2xl p-6 md:col-span-1">
             <div>
               <div className="flex items-center gap-2 text-accent">
-                <ShieldCheck strokeWidth={1.75} className="h-4.5 w-4.5" />
-                <span className="font-mono text-[11px] font-semibold uppercase tracking-wider">
+                <ShieldCheck strokeWidth={1.75} className="h-4 w-4" />
+                <span className="meta-mono text-[11px] font-semibold uppercase tracking-wider">
                   OMÜ Güvenlik
                 </span>
               </div>
-              <h3 className="mt-3 text-lg font-semibold tracking-tight text-white">
+              <h3 className="mt-3 font-display text-lg font-semibold text-foreground">
                 Doğrulanmış Topluluk
               </h3>
               <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
@@ -113,43 +122,41 @@ export function BentoShowcase({
                 otomatik gizleme.
               </p>
             </div>
-            <div className="mt-4 flex items-center justify-between font-mono text-[11px] text-emerald-400">
+            <div className="mt-4 flex items-center justify-between meta-mono text-[11px] text-emerald-400">
               <span>E-posta Doğrulamalı</span>
               <span>Spark + CSP</span>
             </div>
           </div>
 
           {/* Card 4 (2 cols): Rich Markdown + Cloud HTTPS Links */}
-          <div className="flex flex-col justify-between rounded-2xl border border-white/10 bg-white/5 p-6 shadow-surface md:col-span-2">
-            <div className="flex flex-wrap items-start justify-between gap-3">
-              <div>
-                <div className="flex items-center gap-2 text-accent">
-                  <Link2 strokeWidth={1.75} className="h-4.5 w-4.5" />
-                  <span className="font-mono text-[11px] font-semibold uppercase tracking-wider">
-                    Paylaşım Katmanı
-                  </span>
-                </div>
-                <h3 className="mt-3 text-lg font-semibold tracking-tight text-white">
-                  Zengin Markdown &amp; Güvenli HTTPS Kaynaklar
-                </h3>
-                <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
-                  Ders notu yazın veya Google Drive, OneDrive, GitHub ve Notion
-                  üzerindeki dokümanları güvenli bağlantı doğrulamasıyla ekleyin.
-                </p>
+          <div className="surface-tactile flex flex-col justify-between rounded-2xl p-6 md:col-span-2">
+            <div>
+              <div className="flex items-center gap-2 text-accent">
+                <Link2 strokeWidth={1.75} className="h-4 w-4" />
+                <span className="meta-mono text-[11px] font-semibold uppercase tracking-wider">
+                  Paylaşım Katmanı
+                </span>
               </div>
+              <h3 className="mt-3 font-display text-lg font-semibold text-foreground">
+                Zengin Markdown &amp; Güvenli HTTPS Kaynaklar
+              </h3>
+              <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
+                Ders notu yazın veya Google Drive, OneDrive, GitHub ve Notion
+                üzerindeki dokümanları güvenli bağlantı doğrulamasıyla ekleyin.
+              </p>
             </div>
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-3">
-              <div className="flex flex-wrap gap-1.5 font-mono text-[11px] text-muted-foreground">
-                <span className="rounded border border-white/10 bg-white/3 px-2 py-0.5">
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-3">
+              <div className="flex flex-wrap gap-1.5 meta-mono text-[11px] text-muted-foreground">
+                <span className="rounded border border-border bg-surface-0 px-2 py-0.5">
                   Google Drive
                 </span>
-                <span className="rounded border border-white/10 bg-white/3 px-2 py-0.5">
+                <span className="rounded border border-border bg-surface-0 px-2 py-0.5">
                   OneDrive
                 </span>
-                <span className="rounded border border-white/10 bg-white/3 px-2 py-0.5">
+                <span className="rounded border border-border bg-surface-0 px-2 py-0.5">
                   GitHub
                 </span>
-                <span className="rounded border border-white/10 bg-white/3 px-2 py-0.5">
+                <span className="rounded border border-border bg-surface-0 px-2 py-0.5">
                   Notion
                 </span>
               </div>
@@ -164,20 +171,20 @@ export function BentoShowcase({
           </div>
 
           {/* Card 5 (2 cols): Study Progress */}
-          <div className="flex flex-col justify-between rounded-2xl border border-white/10 bg-white/5 p-6 shadow-surface md:col-span-2">
+          <div className="surface-tactile flex flex-col justify-between rounded-2xl p-6 md:col-span-2">
             <div>
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2 text-accent">
-                  <TrendingUp strokeWidth={1.75} className="h-4.5 w-4.5" />
-                  <span className="font-mono text-[11px] font-semibold uppercase tracking-wider">
+                  <TrendingUp strokeWidth={1.75} className="h-4 w-4" />
+                  <span className="meta-mono text-[11px] font-semibold uppercase tracking-wider">
                     Çalışma Takibi
                   </span>
                 </div>
-                <span className="font-mono text-xs font-semibold tabular-nums text-white">
+                <span className="meta-mono text-xs font-semibold text-foreground">
                   {completedCount}/{topicsCount} (%{overallPct})
                 </span>
               </div>
-              <h3 className="mt-3 text-lg font-semibold tracking-tight text-white">
+              <h3 className="mt-3 font-display text-lg font-semibold text-foreground">
                 Kişisel İlerleme &amp; Sınav Geçmişi
               </h3>
               <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
@@ -186,7 +193,7 @@ export function BentoShowcase({
               </p>
             </div>
             <div className="mt-4 space-y-3">
-              <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/10">
+              <div className="h-1.5 w-full overflow-hidden rounded-full bg-surface-2">
                 <div
                   className="h-full origin-left rounded-full bg-accent transition-transform duration-500"
                   style={{ transform: `scaleX(${ratio})` }}
@@ -204,7 +211,7 @@ export function BentoShowcase({
             </div>
           </div>
         </div>
-      </div>
+      </motion.div>
     </section>
   );
 }

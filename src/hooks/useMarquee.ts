@@ -18,7 +18,6 @@ export function useMarquee({
   const trackRef = useRef<HTMLDivElement>(null);
 
   const tl = useRef<gsap.core.Tween | gsap.core.Timeline | null>(null);
-  const mouseX = useRef(0);
   const targetSpeed = useRef(speed);
 
   const updateSpeed = useCallback((e: MouseEvent) => {
@@ -46,28 +45,30 @@ export function useMarquee({
       paused: false,
     });
 
-    // Mouse-responsive speed via quickTo on timeScale
-    wrapper.addEventListener("mousemove", updateSpeed as any);
-    wrapper.addEventListener("mouseleave", () => {
+    const onLeave = () => {
       targetSpeed.current = speed;
-    });
+    };
 
+    // Mouse-responsive speed via quickTo on timeScale
+    wrapper.addEventListener("mousemove", updateSpeed);
+    wrapper.addEventListener("mouseleave", onLeave);
+
+    let rafId = 0;
     const update = () => {
       if (!tl.current) return;
       // Smoothly interpolate timeScale toward targetSpeed
       const current = tl.current.timeScale();
       const next = gsap.utils.interpolate(current, targetSpeed.current, 0.1);
       tl.current.timeScale(Math.abs(next) < 0.02 ? 0 : next * direction);
-      requestAnimationFrame(update);
+      rafId = requestAnimationFrame(update);
     };
-    requestAnimationFrame(update);
+    rafId = requestAnimationFrame(update);
 
     return () => {
+      cancelAnimationFrame(rafId);
       tl.current?.kill();
-      wrapper.removeEventListener("mousemove", updateSpeed as any);
-      wrapper.removeEventListener("mouseleave", () => {
-        targetSpeed.current = speed;
-      });
+      wrapper.removeEventListener("mousemove", updateSpeed);
+      wrapper.removeEventListener("mouseleave", onLeave);
     };
   }, [speed, direction, updateSpeed]);
 

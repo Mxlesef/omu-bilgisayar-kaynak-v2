@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Syne } from "next/font/google";
 import localFont from "next/font/local";
 import "./globals.css";
@@ -28,10 +28,15 @@ const geistMono = localFont({
 
 const syne = Syne({
   subsets: ["latin", "latin-ext"],
-  weight: ["400", "600", "800"],
+  weight: ["400", "500", "600", "700", "800"],
   variable: "--font-syne",
   display: "swap",
 });
+
+export const viewport: Viewport = {
+  themeColor: "#08080A",
+  colorScheme: "dark",
+};
 
 export const metadata: Metadata = {
   title: "OMÜ BİLGİSAYAR KAYNAK | Ders Kaynakları & Not Paylaşım Arşivi",
@@ -43,9 +48,11 @@ const themeInitScript = `
 (function() {
   try {
     var saved = localStorage.getItem('omu-cs-theme');
-    var dark = saved === 'dark' || (!saved && window.matchMedia('(prefers-color-scheme: dark)').matches);
-    if (dark) document.documentElement.classList.add('dark');
-  } catch (e) {}
+    var dark = saved !== 'light';
+    document.documentElement.classList.toggle('dark', dark);
+  } catch (e) {
+    document.documentElement.classList.add('dark');
+  }
 })();
 `;
 
@@ -55,12 +62,16 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="tr" suppressHydrationWarning className={`${syne.variable} ${geistSans.variable} ${geistMono.variable}`}>
+    <html
+      lang="tr"
+      suppressHydrationWarning
+      className={`dark ${syne.variable} ${geistSans.variable} ${geistMono.variable}`}
+    >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
       <body
-        className={`min-h-screen bg-background text-foreground antialiased selection:bg-accent/20 selection:text-accent-foreground font-sans overflow-x-hidden`}
+        className="min-h-screen bg-background text-foreground antialiased selection:bg-accent/25 selection:text-foreground font-sans overflow-x-hidden"
       >
         <ThemeProvider>
           <AuthProvider>

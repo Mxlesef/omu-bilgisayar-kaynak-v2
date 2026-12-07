@@ -12,7 +12,7 @@ gsap.registerPlugin(ScrollTrigger);
  * Respects prefers-reduced-motion (falls back to native scroll) and
  * preserves mobile touch scrolling (Lenis handles touch natively).
  */
-export function useLenis(ref: React.RefObject<any> | null) {
+export function useLenis(ref: React.RefObject<unknown> | null) {
   useEffect(() => {
     const shouldReduce = typeof window !== "undefined" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;

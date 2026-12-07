@@ -9,7 +9,6 @@ import {
 import { gsap } from "gsap";
 import {
   Upload,
-  FileText,
   X,
   CheckCircle2,
   Paperclip,
@@ -78,7 +77,7 @@ export function SubmissionModal({
       setCourse("");
       onClose();
     }, 1200);
-  }, [title, course, file, onSubmit, onClose]);
+  }, [title, description, course, file, onSubmit, onClose]);
 
   // GSAP success glow pulse
   useEffect(() => {

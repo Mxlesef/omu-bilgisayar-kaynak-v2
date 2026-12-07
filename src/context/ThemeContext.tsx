@@ -11,7 +11,7 @@ interface ThemeContextValue {
 }
 
 const ThemeContext = createContext<ThemeContextValue>({
-  theme: "light",
+  theme: "dark",
   toggleTheme: () => {},
   setTheme: () => {},
 });
@@ -34,11 +34,9 @@ function getClientTheme(): Theme {
   try {
     const saved = window.localStorage.getItem(STORAGE_KEY);
     if (saved === "dark" || saved === "light") return saved;
-    return window.matchMedia("(prefers-color-scheme: dark)").matches
-      ? "dark"
-      : "light";
+    return "dark";
   } catch {
-    return "light";
+    return "dark";
   }
 }
 
@@ -51,7 +49,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const theme = useSyncExternalStore(
     subscribeTheme,
     getClientTheme,
-    () => "light" as Theme
+    () => "dark" as Theme
   );
 
   const setTheme = (next: Theme) => {
@@ -72,7 +70,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 
   return (
     <ThemeContext.Provider
-      value={{ theme: mounted ? theme : "light", toggleTheme, setTheme }}
+      value={{ theme: mounted ? theme : "dark", toggleTheme, setTheme }}
     >
       {children}
     </ThemeContext.Provider>

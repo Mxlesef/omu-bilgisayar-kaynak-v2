@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
-import Link from "next/link";
 import {
   CheckCircle2,
   ClipboardCheck,
@@ -11,7 +10,6 @@ import {
   Trophy,
   XCircle,
 } from "lucide-react";
-import { gsap } from "gsap";
 import { useStudy } from "@/context/StudyContext";
 import {
   DIFFICULTY_META,

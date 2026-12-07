@@ -147,6 +147,20 @@ export function normalizeCourse(
       )
     : [];
 
+  const VALID_DOMAINS = new Set<Course["domain"]>([
+    "Temel Bilimler",
+    "Programlama & Yazılım",
+    "Teori & Algoritma",
+    "Donanım & Sistem",
+    "Veri & Ağ",
+    "Seçmeli & Tasarım",
+  ]);
+  const domain =
+    typeof raw.domain === "string" &&
+    VALID_DOMAINS.has(raw.domain as Course["domain"])
+      ? (raw.domain as Course["domain"])
+      : undefined;
+
   return {
     id,
     slug: typeof raw.slug === "string" && raw.slug ? raw.slug : id,
@@ -167,6 +181,7 @@ export function normalizeCourse(
     ects: typeof raw.ects === "number" ? raw.ects : 5,
     credits: typeof raw.credits === "number" ? raw.credits : 3,
     type: raw.type === "Teknik Seçmeli" ? "Teknik Seçmeli" : "Zorunlu",
+    ...(domain ? { domain } : {}),
     description: typeof raw.description === "string" ? raw.description : "",
     prerequisites: toStringArray(raw.prerequisites),
     learningOutcomes: toStringArray(raw.learningOutcomes),
@@ -400,6 +415,20 @@ export async function loadCurriculumDataset(): Promise<CurriculumDataset> {
         return {
           id: d.id,
           courseId: String(data.courseId || ""),
+          ...(typeof data.courseCode === "string" && data.courseCode
+            ? { courseCode: data.courseCode }
+            : {}),
+          ...(typeof data.semester === "number" &&
+          data.semester >= 1 &&
+          data.semester <= 8
+            ? { semester: data.semester as Course["semester"] }
+            : {}),
+          ...(typeof data.resourceType === "string"
+            ? {
+                resourceType:
+                  data.resourceType as ExternalResource["resourceType"],
+              }
+            : {}),
           title: String(data.title || ""),
           description: String(data.description || ""),
           category: toSourceCategory(data.category),
@@ -417,6 +446,9 @@ export async function loadCurriculumDataset(): Promise<CurriculumDataset> {
             data.uploadedBy || data.authorName || "OMÜ Öğrencisi"
           ),
           createdAt: toDateLabel(data.createdAt),
+          ...(typeof data.updatedAt === "string" && data.updatedAt
+            ? { updatedAt: data.updatedAt.slice(0, 10) }
+            : {}),
           provider,
           authorId:
             typeof data.authorId === "string" ? data.authorId : undefined,

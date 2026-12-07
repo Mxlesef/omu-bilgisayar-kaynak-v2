@@ -16,6 +16,20 @@ export type DifficultySort = "default" | "easy-to-hard" | "hard-to-easy";
 
 export type ExamType = "vize" | "final" | "quiz" | "calisma";
 
+export type ResourceType =
+  | "Ders Notu"
+  | "Çıkmış Sorular"
+  | "Kod Örneği"
+  | "Özet";
+
+export type CourseDomain =
+  | "Temel Bilimler"
+  | "Programlama & Yazılım"
+  | "Teori & Algoritma"
+  | "Donanım & Sistem"
+  | "Veri & Ağ"
+  | "Seçmeli & Tasarım";
+
 export interface SourceCitation {
   id: string;
   title: string;
@@ -38,6 +52,7 @@ export interface Course {
   ects: number;
   credits: number;
   type: "Zorunlu" | "Teknik Seçmeli";
+  domain?: CourseDomain;
   description: string;
   prerequisites: string[];
   learningOutcomes: string[];
@@ -86,6 +101,9 @@ export interface Question {
 export interface ExternalResource {
   id: string;
   courseId: string;
+  courseCode?: string;
+  semester?: Course["semester"];
+  resourceType?: ResourceType;
   title: string;
   description: string;
   category: SourceCategory;
@@ -94,11 +112,20 @@ export interface ExternalResource {
   url: string;
   uploadedBy: string;
   createdAt: string;
+  updatedAt?: string;
   provider?: ResourceProvider;
   authorId?: string;
   status?: "approved" | "pending" | "rejected";
   reportCount?: number;
   isHidden?: boolean;
+}
+
+export interface SemesterGroup {
+  semester: Course["semester"];
+  year: Course["year"];
+  term: Course["term"];
+  label: string;
+  courses: Course[];
 }
 
 export interface QuizHistoryEntry {
@@ -235,4 +262,73 @@ export const EXAM_TYPE_META: Record<ExamType, { label: string }> = {
   final: { label: "Final" },
   quiz: { label: "Quiz" },
   calisma: { label: "Çalışma Sorusu" },
+};
+
+export const RESOURCE_TYPE_META: Record<
+  ResourceType,
+  {
+    label: string;
+    shortLabel: string;
+    defaultCategory: SourceCategory;
+    badgeClass: string;
+  }
+> = {
+  "Ders Notu": {
+    label: "Ders Notu",
+    shortLabel: "Not",
+    defaultCategory: "omu-notu",
+    badgeClass:
+      "border-white/10 bg-white/5 text-foreground",
+  },
+  "Çıkmış Sorular": {
+    label: "Çıkmış Sorular",
+    shortLabel: "Çıkmış",
+    defaultCategory: "cikmis-soru",
+    badgeClass:
+      "border-amber-500/30 bg-amber-500/10 text-amber-300",
+  },
+  "Kod Örneği": {
+    label: "Kod Örneği",
+    shortLabel: "Kod",
+    defaultCategory: "topluluk",
+    badgeClass:
+      "border-accent/30 bg-accent/10 text-accent",
+  },
+  Özet: {
+    label: "Özet",
+    shortLabel: "Özet",
+    defaultCategory: "omu-notu",
+    badgeClass:
+      "border-emerald-500/30 bg-emerald-500/10 text-emerald-300",
+  },
+};
+
+export const COURSE_DOMAIN_META: Record<
+  CourseDomain,
+  { label: string; description: string }
+> = {
+  "Temel Bilimler": {
+    label: "Temel Bilimler",
+    description: "Matematik, fizik, lineer cebir ve olasılık-istatistik temelleri",
+  },
+  "Programlama & Yazılım": {
+    label: "Programlama & Yazılım",
+    description: "Algoritmik programlama, OOP ve yazılım mühendisliği pratikleri",
+  },
+  "Teori & Algoritma": {
+    label: "Teori & Algoritma",
+    description: "Ayrık matematik, veri yapıları, algoritma analizi ve otomata teorisi",
+  },
+  "Donanım & Sistem": {
+    label: "Donanım & Sistem",
+    description: "Sayısal tasarım, bilgisayar mimarisi, işletim sistemleri ve gömülü sistemler",
+  },
+  "Veri & Ağ": {
+    label: "Veri & Ağ",
+    description: "Veritabanı yönetim sistemleri ve bilgisayar ağları",
+  },
+  "Seçmeli & Tasarım": {
+    label: "Seçmeli & Tasarım",
+    description: "Bitirme projesi ve alan odaklı teknik seçmeli dersler",
+  },
 };

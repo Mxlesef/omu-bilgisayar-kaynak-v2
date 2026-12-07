@@ -2,7 +2,16 @@ import { OMU_COURSES } from "./courses";
 import { ALL_OMU_TOPICS } from "./topics";
 import { OMU_QUESTIONS as BASE_QUESTIONS } from "./questions";
 import { QUESTIONS_EXTRA } from "./questions-extra";
-import type { Course, Topic, Question, ExternalResource } from "@/types/curriculum";
+import { CURATED_RESOURCES, defineResource } from "./resources";
+import type {
+  Course,
+  CourseDomain,
+  ExternalResource,
+  Question,
+  ResourceType,
+  SemesterGroup,
+  Topic,
+} from "@/types/curriculum";
 
 export const OMU_TOPICS: Topic[] = ALL_OMU_TOPICS;
 
@@ -11,50 +20,34 @@ export const OMU_QUESTIONS: Question[] = [
   ...QUESTIONS_EXTRA,
 ];
 
-export const INITIAL_EXTERNAL_RESOURCES: ExternalResource[] = [
-  {
-    id: "ext-bil203-1",
-    courseId: "bil203",
-    title: "BİL203 Veri Yapıları – Hafta 1-14 Birleşik Ders Özeti",
-    description:
-      "Bağlı listeler, ağaçlar, heap ve hashing özet çalışma föyü (PDF stüdyosundan üretilebilir).",
-    category: "omu-notu",
-    fileName: "OMU-BIL203-Ders-Ozeti.pdf",
-    fileSizeLabel: "1.4 MB",
-    url: "#pdf-studio",
-    uploadedBy: "OMÜ Bilgisayar Mühendisliği Arşivi",
-    createdAt: "2025-10-12",
-  },
-  {
-    id: "ext-bil204-1",
-    courseId: "bil204",
-    title: "MIT 6.046J Dinamik Programlama & Amortize Analiz Ek Notu",
-    description: "Master Teoremi ve DP örnek çözümleri.",
-    category: "mit-ocw",
-    fileName: "MIT-6046J-DP-Notes.pdf",
-    fileSizeLabel: "2.1 MB",
-    url: "https://ocw.mit.edu/courses/6-046j-design-and-analysis-of-algorithms-spring-2015/",
-    uploadedBy: "MIT OpenCourseWare",
-    createdAt: "2025-11-04",
-  },
-  {
-    id: "ext-bil311-1",
-    courseId: "bil311",
-    title: "OSTEP – Sanal Bellek ve Eşzamanlılık Özet Bölümleri",
-    description: "Sayfalama, TLB ve semafor kalıpları.",
-    category: "akademik-makale",
-    fileName: "OSTEP-Concurrency-VM.pdf",
-    fileSizeLabel: "1.8 MB",
-    url: "https://pages.cs.wisc.edu/~remzi/OSTEP/",
-    uploadedBy: "OSTEP Açık Kitap",
-    createdAt: "2025-09-20",
-  },
-];
+export const INITIAL_EXTERNAL_RESOURCES: ExternalResource[] = CURATED_RESOURCES;
 
-export { OMU_COURSES };
+export { OMU_COURSES, CURATED_RESOURCES, defineResource };
+
+export const OMU_SEMESTERS: SemesterGroup[] = (
+  [1, 2, 3, 4, 5, 6, 7, 8] as const
+).map((semester) => {
+  const courses = OMU_COURSES.filter((c) => c.semester === semester);
+  const year = Math.ceil(semester / 2) as Course["year"];
+  const term: Course["term"] = semester % 2 === 1 ? "Güz" : "Bahar";
+  return {
+    semester,
+    year,
+    term,
+    label: `${year}. Sınıf · ${semester}. Yarıyıl (${term})`,
+    courses,
+  };
+});
 
 export function getCourseBySlug(slug: string): Course | undefined {
   return OMU_COURSES.find((c) => c.slug === slug || c.id === slug);
+}
+
+export function getCourseByCode(code: string): Course | undefined {
+  const normalized = code.trim().toLocaleUpperCase("tr-TR");
+  return OMU_COURSES.find(
+    (c) => c.code.toLocaleUpperCase("tr-TR") === normalized
+  );
 }
 
 export function getTopicsForCourse(courseId: string): Topic[] {
@@ -65,4 +58,36 @@ export function getTopicsForCourse(courseId: string): Topic[] {
 
 export function getQuestionsForCourse(courseId: string): Question[] {
   return OMU_QUESTIONS.filter((q) => q.courseId === courseId);
+}
+
+export function getResourcesForCourse(courseId: string): ExternalResource[] {
+  return INITIAL_EXTERNAL_RESOURCES.filter((r) => r.courseId === courseId);
+}
+
+export function getCoursesBySemester(
+  semester: Course["semester"]
+): Course[] {
+  return OMU_COURSES.filter((c) => c.semester === semester);
+}
+
+export function getCoursesByDomain(domain: CourseDomain): Course[] {
+  return OMU_COURSES.filter((c) => c.domain === domain);
+}
+
+export function getResourcesByType(
+  resourceType: ResourceType
+): ExternalResource[] {
+  return INITIAL_EXTERNAL_RESOURCES.filter(
+    (r) => r.resourceType === resourceType
+  );
+}
+
+export function getCurriculumSummary() {
+  return {
+    totalCourses: OMU_COURSES.length,
+    totalTopics: OMU_TOPICS.length,
+    totalQuestions: OMU_QUESTIONS.length,
+    totalResources: INITIAL_EXTERNAL_RESOURCES.length,
+    totalEcts: OMU_COURSES.reduce((acc, c) => acc + c.ects, 0),
+  };
 }
