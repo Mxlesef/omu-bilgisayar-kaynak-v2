@@ -137,6 +137,8 @@ function ContributePageInner() {
         tags: ["Katkı"],
         sources: [sourceEntry],
         contentMarkdown: tMarkdown,
+        createdBy: user?.displayName || "OMÜ Öğrencisi",
+        status: "approved" as const,
       };
 
       const isRemoteUser = Boolean(
