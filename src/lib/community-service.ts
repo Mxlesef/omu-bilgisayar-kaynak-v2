@@ -1,5 +1,7 @@
 import {
   addDoc,
+  arrayRemove,
+  arrayUnion,
   collection,
   doc,
   getDoc,
@@ -11,6 +13,28 @@ import {
   where,
   writeBatch,
 } from "firebase/firestore";
+
+/**
+ * İstemci tarafı içerik sınırları — firestore.rules içindeki sunucu
+ * limitleriyle birebir aynıdır (kural ihlalinden önce anlaşılır hata
+ * göstermek için erken doğrulama).
+ */
+export const CONTENT_LIMITS = {
+  noteTitle: 200,
+  noteContent: 20000,
+  discussionTitle: 200,
+  discussionBody: 10000,
+  replyBody: 10000,
+  reportDescription: 1000,
+} as const;
+
+function assertLength(value: string, limit: number, label: string): void {
+  if (value.length > limit) {
+    throw new Error(
+      `${label} en fazla ${limit} karakter olabilir (şu an ${value.length}).`
+    );
+  }
+}
 import { db, isFirebaseConfigured } from "@/lib/firebase";
 import {
   ensureLocalUserRecord,
@@ -420,6 +444,13 @@ export async function createCommunityNote(
     "id" | "createdAt" | "helpfulBy" | "reportCount" | "isHidden"
   >
 ): Promise<CommunityNote> {
+  assertLength(noteInput.title.trim(), CONTENT_LIMITS.noteTitle, "Not başlığı");
+  assertLength(
+    noteInput.content.trim(),
+    CONTENT_LIMITS.noteContent,
+    "Not içeriği"
+  );
+
   if (!isFirebaseConfigured || !db) {
     ensureLocalUserRecord({
       uid: noteInput.authorId,
@@ -485,6 +516,9 @@ export async function createCourseDiscussion(
     "id" | "createdAt" | "helpfulBy" | "reportCount" | "isHidden" | "replies"
   >
 ): Promise<CourseDiscussion> {
+  assertLength(input.title.trim(), CONTENT_LIMITS.discussionTitle, "Başlık");
+  assertLength(input.body.trim(), CONTENT_LIMITS.discussionBody, "Soru gövdesi");
+
   const now = new Date().toISOString();
   if (!isFirebaseConfigured || !db) {
     const item: CourseDiscussion = {
@@ -530,11 +564,13 @@ export async function createDiscussionReply(params: {
   authorId: string;
   authorName: string;
 }): Promise<DiscussionReply> {
+  assertLength(params.body.trim(), CONTENT_LIMITS.replyBody, "Yanıt");
+
   const reply: DiscussionReply = {
     id: `reply-${Date.now()}`,
     discussionId: params.discussionId,
     courseId: params.courseId,
-    body: params.body,
+    body: params.body.trim(),
     authorId: params.authorId,
     authorName: params.authorName,
     createdAt: new Date().toISOString(),
@@ -620,10 +656,17 @@ export async function toggleHelpfulOnTarget(params: {
   const current = Array.isArray(snap.data().helpfulBy)
     ? (snap.data().helpfulBy as string[])
     : [];
-  const next = current.includes(params.uid)
+  const isMember = current.includes(params.uid);
+  // Atomik güncelleme: tüm listeyi updateDoc ile yazmak eşzamanlılık
+  // yarışına (kayıp güncelleme) yol açardı. arrayUnion/arrayRemove ile
+  // her istemci yalnızca kendi oyunu değiştirir — firestore.rules da
+  // yalnızca buna izin verir.
+  await updateDoc(ref, {
+    helpfulBy: isMember ? arrayRemove(params.uid) : arrayUnion(params.uid),
+  });
+  const next = isMember
     ? current.filter((u) => u !== params.uid)
     : [...current, params.uid];
-  await updateDoc(ref, { helpfulBy: next });
   return next;
 }
 
@@ -642,6 +685,12 @@ export async function submitContentReport(params: {
   description: string;
   discussionId?: string;
 }): Promise<{ report: ContentReport; autoHidden: boolean }> {
+  assertLength(
+    params.description.trim(),
+    CONTENT_LIMITS.reportDescription,
+    "Bildirim açıklaması"
+  );
+
   const deterministicId = `${params.targetType}_${params.targetId}_${params.reportedBy}`;
   const now = new Date().toISOString();
 

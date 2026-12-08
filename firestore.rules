@@ -1,0 +1,309 @@
+rules_version = '2';
+
+// OMÜ Bilgisayar Kaynak v2 — Firestore Güvenlik Kuralları
+//
+// Bu kurallar, istemci tarafı (React) kontrollerin güvenilmez olduğunu
+// varsayarak SUNUCU tarafında yetki sınırını çizer. İstemcideki
+// `isAdmin`, `canContribute` vb. kontroller yalnızca UX amaçlıdır;
+// gerçek sınır burada tanımlıdır.
+//
+// Admin ataması Custom Claim ile yapılır (kullanıcı dokümanındaki
+// `role: "admin"` alanı kurallarda DİKKATE ALINMAZ):
+//   Admin SDK: setCustomUserClaims(uid, { admin: true })
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------- Yardımcı fonksiyonlar ----------
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    // Yalnızca OMÜ e-posta alan adları kabul edilir.
+    // NOT: Firestore kural dilinde endsWith() YOKTUR; matches() ise
+    // TAM eşleştirme yapar (başa .* gerekir). (?i) = büyük/küçük duyarsız.
+    function isOmuUser() {
+      return isSignedIn()
+        && request.auth.token.email != null
+        && request.auth.token.email.matches('(?i).*@(stu\\.)?omu\\.edu\\.tr');
+    }
+
+    // Admin = Custom Claim (request.auth.token.admin == true).
+    // NOT: Claim yoksa token.admin erişimi HATA üretir; önce 'in' ile kontrol edilir.
+    function isAdmin() {
+      return isSignedIn()
+        && 'admin' in request.auth.token
+        && request.auth.token.admin == true;
+    }
+
+    function userDoc() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+
+    function userDocExists() {
+      return exists(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
+
+    // Ban yalnızca admin tarafından kaldırılabilir; kullanıcı kendi
+    // moderasyon kaydını değiştiremez (aşağıdaki users kuralları).
+    function notBanned() {
+      return isAdmin() || (userDocExists() && userDoc().get('isBanned', false) != true);
+    }
+
+    function isStringMax(value, limit) {
+      return value is string && value.size() <= limit;
+    }
+
+    // javascript:/data:/userinfo (user:***@host) gibi taşıma vektörlerini
+    // engelleyen sunucu tarafı URL doğrulaması.
+    // NOT: Kural dilinde startsWith()/endsWith() YOKTUR; matches() TAM
+    // eşleştirme yapar. https:// zorunluluğu javascript: şemasını da elemine eder.
+    function isSafeUrl(value) {
+      return value is string
+        && value.matches('https://[^@]+')
+        && value.size() <= 2048;
+    }
+
+    // ---------- Kullanıcılar ----------
+
+    match /users/{userId} {
+      // E-posta adresleri diğer kullanıcılara açıklanmaz: herkes
+      // yalnızca kendi kaydını, adminler tamamını okuyabilir.
+      allow read: if isSignedIn()
+        && (request.auth.uid == userId || isAdmin());
+
+      // Kayıt anında rol asla admin/banned oluşturulamaz.
+      allow create: if isSignedIn()
+        && request.auth.uid == userId
+        && isOmuUser()
+        && request.resource.data.uid == userId
+        && request.resource.data.role == 'student'
+        && request.resource.data.isBanned == false
+        && request.resource.data.warningCount == 0
+        && request.resource.data.email.lower() == request.auth.token.email.lower()
+        && isStringMax(request.resource.data.displayName, 100);
+
+      // Kullanıcı rolünü, ban durumunu veya uyarı sayacını KENDİ
+      // değiştiremez; bu alanları yalnızca admin güncelleyebilir.
+      allow update: if isAdmin()
+        || (
+          isSignedIn()
+          && request.auth.uid == userId
+          && request.resource.data.role == resource.data.role
+          && request.resource.data.isBanned == resource.data.isBanned
+          && request.resource.data.warningCount == resource.data.warningCount
+          && request.resource.data.uid == resource.data.uid
+          && request.resource.data.email == resource.data.email
+          && isStringMax(request.resource.data.displayName, 100)
+        );
+
+      // Silme yalnızca admin (GDPR talebi vb.; admin SDK üzerinden de yapılabilir).
+      allow delete: if isAdmin();
+
+      // Kullanıcı ilerleme verisi (tamamlanan konu, yer imleri…)
+      match /progress/{progressDoc} {
+        allow read, write: if isSignedIn() && request.auth.uid == userId;
+      }
+    }
+
+    // ---------- Müfredat (courses / topics / questions / resources) ----------
+
+    match /courses/{courseId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Bekleyen/rededilen katkılar başkalarına gösterilmez; yazarı
+    // kendi gönderisini görebilir ve (henüz onaylanmadıysa) düzenleyebilir,
+    // ancak kendini kendisi onaylayamaz.
+    function isOwnPending(existing) {
+      return isSignedIn()
+        && existing.authorId == request.auth.uid
+        && existing.status == 'pending';
+    }
+
+    function contentCreateChecks(data) {
+      return isOmuUser()
+        && notBanned()
+        && data.authorId == request.auth.uid
+        // Sıradan kullanıcı yalnızca "pending" gönderebilir;
+        // onaylı (approved) içeriği yalnızca admin oluşturabilir (seed vb.).
+        && (isAdmin() || data.status == 'pending')
+        && isStringMax(data.courseId, 50)
+        && isStringMax(data.authorName, 100);
+    }
+
+    function contentUpdateChecks(existing, next) {
+      return isOwnPending(existing)
+        && notBanned()
+        && next.status != 'approved'
+        && next.authorId == existing.authorId;
+    }
+
+    match /topics/{topicId} {
+      allow read: if isAdmin()
+        || resource.data.status == 'approved'
+        || isOwnPending(resource.data);
+
+      allow create: if contentCreateChecks(request.resource.data)
+        && isStringMax(request.resource.data.title, 200)
+        && isStringMax(request.resource.data.summary, 500)
+        && isStringMax(request.resource.data.contentMarkdown, 50000);
+
+      allow update: if isAdmin()
+        || contentUpdateChecks(resource.data, request.resource.data);
+
+      allow delete: if isAdmin() || isOwnPending(resource.data);
+    }
+
+    match /questions/{questionId} {
+      allow read: if isAdmin()
+        || resource.data.status == 'approved'
+        || isOwnPending(resource.data);
+
+      allow create: if contentCreateChecks(request.resource.data)
+        && isStringMax(request.resource.data.promptMarkdown, 10000)
+        && isStringMax(request.resource.data.explanationMarkdown, 20000);
+
+      allow update: if isAdmin()
+        || contentUpdateChecks(resource.data, request.resource.data);
+
+      allow delete: if isAdmin() || isOwnPending(resource.data);
+    }
+
+    match /resources/{resourceId} {
+      // NOT: İstemci `where('status','==','approved')` sorgusu kullanır;
+      // Firestore kuralları sorgunun EŞLEŞTİĞİ tüm dokümanlara uygulanır,
+      // bu yüzden okuma kuralı sorgu filtresinden daha dar OLAMAZ.
+      // isHidden filtresi istemci tarafında yapılır (loadCurriculumDataset).
+      allow read: if isAdmin()
+        || resource.data.status == 'approved'
+        || isOwnPending(resource.data);
+
+      allow create: if contentCreateChecks(request.resource.data)
+        && isStringMax(request.resource.data.title, 200)
+        && isStringMax(request.resource.data.description, 2000)
+        && isSafeUrl(request.resource.data.url);
+
+      allow update: if isAdmin()
+        || contentUpdateChecks(resource.data, request.resource.data);
+
+      allow delete: if isAdmin() || isOwnPending(resource.data);
+    }
+
+    // ---------- Topluluk içerikleri (notlar ve tartışmalar) ----------
+
+    // "Faydalı" oyu dışındaki hiçbir alan sıradan kullanıcı tarafından
+    // değiştirilemez ve oy listesinde yalnızca kendi uid eklenip
+    // çıkarılabilir (moderasyon alanları: isHidden, reportCount).
+    // NOT: Kural dilinde list difference()/affectedValues() YOKTUR;
+    // hasAll() + size() + in ile eşdeğer doğrulama yapılır.
+    function helpfulVoteOnly(existing, next) {
+      return isOmuUser()
+        && notBanned()
+        && next.diff(existing).affectedKeys().hasOnly(['helpfulBy'])
+        && (
+          (
+            // kendi oyunı eklemek
+            request.auth.uid in next.helpfulBy
+            && !(request.auth.uid in existing.helpfulBy)
+            && next.helpfulBy.size() == existing.helpfulBy.size() + 1
+            && next.helpfulBy.hasAll(existing.helpfulBy)
+          )
+          || (
+            // kendi oyunı kaldırmak
+            request.auth.uid in existing.helpfulBy
+            && !(request.auth.uid in next.helpfulBy)
+            && next.helpfulBy.size() == existing.helpfulBy.size() - 1
+            && existing.helpfulBy.hasAll(next.helpfulBy)
+          )
+        );
+    }
+
+    match /notes/{noteId} {
+      allow read: if isAdmin() || resource.data.isHidden != true;
+
+      allow create: if isOmuUser()
+        && notBanned()
+        && request.resource.data.authorId == request.auth.uid
+        && request.resource.data.isHidden == false
+        && request.resource.data.reportCount == 0
+        && (!('helpfulBy' in request.resource.data)
+            || request.resource.data.helpfulBy == [])
+        && isStringMax(request.resource.data.title, 200)
+        && isStringMax(request.resource.data.content, 20000)
+        && isStringMax(request.resource.data.courseId, 50)
+        && (!('resourceUrl' in request.resource.data)
+            || isSafeUrl(request.resource.data.resourceUrl));
+
+      // Her giriş yapmış kullanıcı yalnızca kendi oyunı ekler/çıkarır;
+      // içerik sahibi dahi isHidden/reportCount alanlarını değiştiremez.
+      allow update: if isAdmin()
+        || helpfulVoteOnly(resource.data, request.resource.data);
+
+      allow delete: if isAdmin()
+        || (isSignedIn() && resource.data.authorId == request.auth.uid);
+    }
+
+    match /discussions/{discussionId} {
+      allow read: if isAdmin() || resource.data.isHidden != true;
+
+      allow create: if isOmuUser()
+        && notBanned()
+        && request.resource.data.authorId == request.auth.uid
+        && request.resource.data.isHidden == false
+        && request.resource.data.reportCount == 0
+        && isStringMax(request.resource.data.title, 200)
+        && isStringMax(request.resource.data.body, 10000)
+        && isStringMax(request.resource.data.courseId, 50);
+
+      allow update: if isAdmin()
+        || helpfulVoteOnly(resource.data, request.resource.data);
+
+      allow delete: if isAdmin()
+        || (isSignedIn() && resource.data.authorId == request.auth.uid);
+
+      match /replies/{replyId} {
+        allow read: if isAdmin() || resource.data.isHidden != true;
+
+        allow create: if isOmuUser()
+          && notBanned()
+          && request.resource.data.authorId == request.auth.uid
+          && request.resource.data.isHidden == false
+          && request.resource.data.reportCount == 0
+          && isStringMax(request.resource.data.body, 10000);
+
+        allow update: if isAdmin()
+          || helpfulVoteOnly(resource.data, request.resource.data);
+
+        allow delete: if isAdmin()
+          || (isSignedIn() && resource.data.authorId == request.auth.uid);
+      }
+    }
+
+    // ---------- Raporlar / moderasyon ----------
+
+    match /reports/{reportId} {
+      // Bildiren kendi kaydını görebilir (yinelenen bildirim kontrolü
+      // istemcide bu okumaya dayanır); tüm raporları yalnızca admin listeler.
+      allow read: if isSignedIn()
+        && (isAdmin() || resource.data.reportedBy == request.auth.uid);
+
+      // Rapor kimliği deterministiktir: `${targetType}_${targetId}_${uid}`
+      // (sunucu tarafında da zorlanır → tek kullanıcı tek bildirim).
+      allow create: if isOmuUser()
+        && notBanned()
+        && request.resource.data.reportedBy == request.auth.uid
+        && request.resource.data.reportedByEmail is string
+        && request.resource.data.reportedByEmail.lower()
+             == request.auth.token.email.lower()
+        && request.resource.data.status == 'pending'
+        && reportId == request.resource.data.targetType + '_'
+                       + request.resource.data.targetId + '_'
+                       + request.auth.uid
+        && isStringMax(request.resource.data.description, 1000);
+
+      allow update, delete: if isAdmin();
+    }
+  }
+}
