@@ -53,10 +53,9 @@ açık kapıydı (ücretsiz Spark planında bile sömürülebilir):
 ### Yayına alma adımları (MUTLAKA yapılmalı)
 
 ```bash
-npm install -g firebase-tools   # veya npx firebase-tools
-firebase login
-firebase apps:create web         # yoksa, sonra .env değerlerini güncelleyin
-npm run deploy:rules             # firestore.rules + indeksleri yayınlar
+npx -y firebase-tools@latest login
+npx -y firebase-tools@latest apps:create web   # yoksa, sonra .env değerlerini güncelleyin
+npm run deploy:rules             # firestore.rules + indeksleri yayınlar (npx ile)
 ```
 
 Admin atamak için (Custom Claim) — bir kez, Admin SDK veya Cloud Functions ile:

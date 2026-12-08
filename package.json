@@ -8,8 +8,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test:rules": "firebase emulators:exec --only firestore --project demo-omu \"node --test tests/rules.test.mjs\"",
-    "deploy:rules": "firebase deploy --only firestore:rules,firestore:indexes"
+    "test:rules": "npx -y firebase-tools@latest emulators:exec --only firestore --project demo-omu \"node --test tests/rules.test.mjs\"",
+    "deploy:rules": "npx -y firebase-tools@latest deploy --only firestore:rules,firestore:indexes"
   },
   "overrides": {
     "katex": "^0.19.1",
@@ -45,7 +45,6 @@
     "@types/three": "^0.174.0",
     "eslint": "^10",
     "eslint-config-next": "16.5.0",
-    "firebase-tools": "^15.38.1",
     "tailwindcss": "4.3.3",
     "typescript": "^5"
   }
