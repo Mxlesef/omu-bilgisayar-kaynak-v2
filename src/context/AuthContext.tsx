@@ -417,14 +417,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setUser((prev) => {
       if (!prev || !prev.isDemo) return prev;
       const mod = getLocalUserModeration(prev.uid);
-      // In demo mode, pressing "Doğrulamayı Yenile" completes simulated verification if unverified
-      const verified = prev.emailVerified ? true : true;
+      // In demo mode, pressing "Doğrulamayı Yenile" completes simulated verification
       const next: AppUser = {
         ...prev,
         role: mod?.role ?? prev.role,
         warningCount: mod?.warningCount ?? prev.warningCount,
         isBanned: mod?.isBanned ?? prev.isBanned,
-        emailVerified: verified,
+        emailVerified: true,
       };
       try {
         window.localStorage.setItem(DEMO_USER_STORAGE, JSON.stringify(next));
@@ -436,7 +435,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [buildAppUserFromFirebase]);
 
   const signOut = async () => {
-    if (auth && user && !user.isDemo) {
+    // Firebase oturumu her durumda kapatılmalı: kullanıcı durumu demo
+    // görünse bile gerçek bir Firebase oturumu açık kalmamalı.
+    if (auth) {
       await firebaseSignOut(auth);
     }
     setUser(null);
